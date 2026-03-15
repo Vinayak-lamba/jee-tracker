@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEE 2026 — Syllabus Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --muted: #7a7890;
+    --muted2: #4a4860;
+    --math: #c8b4ff;
+    --math-bg: rgba(200,180,255,0.08);
+    --math-glow: rgba(200,180,255,0.15);
+    --phys: #80d4ff;
+    --phys-bg: rgba(128,212,255,0.08);
+    --phys-glow: rgba(128,212,255,0.15);
+    --chem: #7fffd4;
+    --chem-bg: rgba(127,255,212,0.08);
+    --chem-glow: rgba(127,255,212,0.15);
+    --success: #4ade80;
+    --tick-size: 20px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* ── HEADER ── */
+  header {
+    padding: 80px 0 60px;
+    text-align: center;
+    position: relative;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(48px, 8vw, 80px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  h1 em {
+    font-style: italic;
+    background: linear-gradient(135deg, #c8b4ff, #80d4ff, #7fffd4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .tagline {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 16px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  /* ── OVERALL PROGRESS ── */
+  .overall-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 36px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .overall-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+  }
+
+  .overall-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .overall-pct {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  .master-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .master-bar-fill {
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #c8b4ff, #80d4ff, #7fffd4);
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .subject-bars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .subject-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .subject-mini-label {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .subject-mini-bar {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .subject-mini-fill {
+    height: 3px;
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .subject-mini-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .math-color { color: var(--math); }
+  .phys-color { color: var(--phys); }
+  .chem-color { color: var(--chem); }
+  .math-fill { background: var(--math); }
+  .phys-fill { background: var(--phys); }
+  .chem-fill { background: var(--chem); }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.5px;
+    flex: 1;
+  }
+
+  .section-stat {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ── TABLE ── */
+  .topic-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .topic-table thead th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted2);
+    padding: 0 12px 12px;
+    text-align: center;
+    font-weight: 400;
+  }
+
+  .topic-table thead th:first-child { text-align: left; padding-left: 0; }
+
+  .topic-table tbody tr {
+    border-top: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .topic-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  .topic-table td {
+    padding: 13px 12px;
+    font-size: 14px;
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  .topic-table td:first-child {
+    padding-left: 0;
+    font-size: 13.5px;
+    font-weight: 400;
+  }
+
+  .topic-table td:not(:first-child) { text-align: center; }
+
+  .topic-name { display: flex; align-items: center; gap: 10px; }
+
+  .topic-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted2);
+    min-width: 20px;
+  }
+
+  /* ── CHECKBOX ── */
+  .cb-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .cb {
+    width: var(--tick-size);
+    height: var(--tick-size);
+    border-radius: 50%;
+    border: 1.5px solid var(--muted2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .cb:hover { border-color: var(--muted); transform: scale(1.1); }
+
+  .cb.done {
+    border-color: transparent;
+  }
+
+  .cb.done::after {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 9px;
+    border: 1.5px solid;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  .cb-math.done { background: var(--math-bg); border-color: var(--math); }
+  .cb-math.done::after { border-color: var(--math); }
+  .cb-phys.done { background: var(--phys-bg); border-color: var(--phys); }
+  .cb-phys.done::after { border-color: var(--phys); }
+  .cb-chem.done { background: var(--chem-bg); border-color: var(--chem); }
+  .cb-chem.done::after { border-color: var(--chem); }
+
+  /* row fully done */
+  tr.row-done .topic-name span:last-child {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--muted2);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 48px 0 64px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted2);
+    letter-spacing: 1px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  /* ── RESET BTN ── */
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 24px;
+  }
+
+  .reset-btn:hover { border-color: var(--border2); color: var(--text); background: rgba(255,255,255,0.04); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section:nth-child(1) { animation-delay: 0.35s; }
+  .section:nth-child(2) { animation-delay: 0.45s; }
+  .section:nth-child(3) { animation-delay: 0.55s; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 600px) {
+    .subject-bars { grid-template-columns: 1fr; gap: 12px; }
+    .overall-card { padding: 24px 20px; }
+    .topic-table td { padding: 11px 8px; }
+    .topic-table td:first-child { padding-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Preparation Tracker · 2026</div>
+    <h1>JEE <em>Main</em></h1>
+    <p class="tagline">54 topics across Mathematics, Physics &amp; Chemistry</p>
+  </header>
+
+  <div class="overall-card">
+    <div class="overall-top">
+      <div>
+        <div class="overall-label">Overall progress</div>
+        <div class="overall-pct" id="overall-pct">0<span style="font-size:24px;color:var(--muted)">%</span></div>
+      </div>
+      <div style="text-align:right">
+        <div class="overall-label">Boxes checked</div>
+        <div style="font-family:'DM Mono',monospace;font-size:24px;margin-top:4px">
+          <span id="done-count">0</span><span style="color:var(--muted);font-size:14px"> / <span id="total-count">0</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="master-bar"><div class="master-bar-fill" id="master-bar"></div></div>
+    <div class="subject-bars">
+      <div class="subject-mini">
+        <div class="subject-mini-label math-color">Mathematics</div>
+        <div class="subject-mini-bar"><div class="subject-mini-fill math-fill" id="bar-math"></div></div>
+        <div class="subject-mini-pct" id="pct-math">0%</div>
+      </div>
+      <div class="subject-mini">
+        <div class="subject-mini-label phys-color">Physics</div>
+        <div class="subject-mini-bar"><div class="subject-mini-fill phys-fill" id="bar-phys"></div></div>
+        <div class="subject-mini-pct" id="pct-phys">0%</div>
+      </div>
+      <div class="subject-mini">
+        <div class="subject-mini-label chem-color">Chemistry</div>
+        <div class="subject-mini-bar"><div class="subject-mini-fill chem-fill" id="bar-chem"></div></div>
+        <div class="subject-mini-pct" id="pct-chem">0%</div>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <button class="reset-btn" onclick="resetAll()">Reset all progress</button>
+    </div>
+  </div>
+
+  <div id="sections"></div>
+
+  <footer>
+    JEE Main 2026 &mdash; Progress saved locally in your browser
+  </footer>
+</div>
+
+<script>
+const SUBJECTS = [
+  {
+    key: 'math',
+    label: 'Mathematics',
+    colorClass: 'math-color',
+    dotColor: '#c8b4ff',
+    cbClass: 'cb-math',
+    topics: [
+      'Sets, relations & functions','Complex numbers & quadratic equations','Matrices & determinants',
+      'Permutations & combinations','Binomial theorem','Sequences & series',
+      'Limits, continuity & differentiability','Integral calculus','Differential equations',
+      'Co-ordinate geometry','Three dimensional geometry','Vector algebra',
+      'Statistics & probability','Trigonometry'
+    ]
+  },
+  {
+    key: 'phys',
+    label: 'Physics',
+    colorClass: 'phys-color',
+    dotColor: '#80d4ff',
+    cbClass: 'cb-phys',
+    topics: [
+      'Units & measurements','Kinematics','Laws of motion','Work, energy & power','Rotational motion',
+      'Gravitation','Properties of solids & liquids','Thermodynamics','Kinetic theory of gases',
+      'Oscillations & waves','Electrostatics','Current electricity','Magnetic effects & magnetism',
+      'Electromagnetic induction & AC','Electromagnetic waves','Optics','Dual nature of matter',
+      'Atoms & nuclei','Electronic devices','Experimental skills'
+    ]
+  },
+  {
+    key: 'chem',
+    label: 'Chemistry',
+    colorClass: 'chem-color',
+    dotColor: '#7fffd4',
+    cbClass: 'cb-chem',
+    topics: [
+      'Some basic concepts','Atomic structure','Chemical bonding','Thermodynamics','Solutions',
+      'Equilibrium','Redox & electrochemistry','Chemical kinetics','Periodic table','p-Block elements',
+      'd and f-Block elements','Coordination compounds','Purification of organic compounds',
+      'Basic organic principles','Hydrocarbons','Halogens','Oxygen compounds','Nitrogen compounds',
+      'Biomolecules','Practical chemistry'
+    ]
+  }
+];
+
+const COLS = ['Practice','Rev 1'];
+const KEY = 'jee2026_tracker_v2';
+
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) {}
+
+function id(subj, ti, ci) { return `${subj}|${ti}|${ci}`; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+function toggle(subj, ti, ci) {
+  const k = id(subj, ti, ci);
+  state[k] = !state[k];
+  save();
+  // update single checkbox
+  const el = document.getElementById('cb-' + k.replace(/\|/g,'_'));
+  if (el) el.className = 'cb ' + getCbClass(subj) + (state[k] ? ' done' : '');
+  // update row strikethrough
+  updateRow(subj, ti);
+  updateStats();
+}
+
+function getCbClass(subj) {
+  const s = SUBJECTS.find(x => x.key === subj);
+  return s ? s.cbClass : '';
+}
+
+function updateRow(subj, ti) {
+  const row = document.getElementById('row-' + subj + '_' + ti);
+  if (!row) return;
+  const allDone = COLS.every((_, ci) => state[id(subj, ti, ci)]);
+  row.classList.toggle('row-done', allDone);
+}
+
+function updateStats() {
+  let totalDone = 0, totalAll = 0;
+  SUBJECTS.forEach(s => {
+    let sDone = 0, sAll = s.topics.length * COLS.length;
+    s.topics.forEach((_, ti) => COLS.forEach((_, ci) => {
+      if (state[id(s.key, ti, ci)]) sDone++;
+    }));
+    totalDone += sDone; totalAll += sAll;
+    const pct = Math.round(sDone / sAll * 100);
+    document.getElementById('bar-' + s.key).style.width = pct + '%';
+    document.getElementById('pct-' + s.key).textContent = pct + '%';
+    const stat = document.getElementById('stat-' + s.key);
+    if (stat) stat.textContent = sDone + ' / ' + sAll;
+  });
+  const overall = totalAll ? Math.round(totalDone / totalAll * 100) : 0;
+  document.getElementById('overall-pct').innerHTML = overall + '<span style="font-size:24px;color:var(--muted)">%</span>';
+  document.getElementById('master-bar').style.width = overall + '%';
+  document.getElementById('done-count').textContent = totalDone;
+  document.getElementById('total-count').textContent = totalAll;
+}
+
+function resetAll() {
+  if (!confirm('Reset all progress? This cannot be undone.')) return;
+  state = {}; save();
+  document.querySelectorAll('.cb').forEach(el => {
+    el.className = el.className.replace(' done', '');
+  });
+  document.querySelectorAll('tr[id^="row-"]').forEach(r => r.classList.remove('row-done'));
+  updateStats();
+}
+
+function build() {
+  const container = document.getElementById('sections');
+  SUBJECTS.forEach(s => {
+    const sec = document.createElement('div');
+    sec.className = 'section';
+
+    sec.innerHTML = `
+      <div class="section-header">
+        <div class="section-dot" style="background:${s.dotColor}"></div>
+        <div class="section-title ${s.colorClass}">${s.label}</div>
+        <div class="section-stat" id="stat-${s.key}">0 / ${s.topics.length * COLS.length}</div>
+      </div>
+    `;
+
+    const table = document.createElement('table');
+    table.className = 'topic-table';
+    table.innerHTML = `<thead><tr>
+      <th style="width:46%">Topic</th>
+      ${COLS.map(c => `<th>${c}</th>`).join('')}
+    </tr></thead>`;
+
+    const tbody = document.createElement('tbody');
+    s.topics.forEach((topic, ti) => {
+      const allDone = COLS.every((_, ci) => state[id(s.key, ti, ci)]);
+      const tr = document.createElement('tr');
+      tr.id = 'row-' + s.key + '_' + ti;
+      if (allDone) tr.classList.add('row-done');
+
+      let html = `<td><div class="topic-name">
+        <span class="topic-num">${String(ti+1).padStart(2,'0')}</span>
+        <span>${topic}</span>
+      </div></td>`;
+
+      COLS.forEach((_, ci) => {
+        const k = id(s.key, ti, ci);
+        const cbId = 'cb-' + k.replace(/\|/g,'_');
+        const done = state[k] ? ' done' : '';
+        html += `<td><div class="cb-wrap" onclick="toggle('${s.key}',${ti},${ci})">
+          <div class="cb ${s.cbClass}${done}" id="${cbId}"></div>
+        </div></td>`;
+      });
+
+      tr.innerHTML = html;
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    sec.appendChild(table);
+    container.appendChild(sec);
+  });
+}
+
+build();
+updateStats();
+</script>
+</body>
+</html>
